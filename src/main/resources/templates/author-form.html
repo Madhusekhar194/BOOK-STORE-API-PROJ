@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${author.id != null} ? 'Edit Author' : 'Add New Author'">Author Form</title>
+    <link rel="stylesheet" th:href="@{style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 th:text="${author.id != null} ? 'Edit Author' : 'Add New Author'"></h1>
+            <nav>
+                <a th:href="@{/authors}">Back to Authors</a>
+                <a th:href="@{/books}">Books</a>
+            </nav>
+        </header>
+
+        <form th:action="${author.id != null} ? @{/authors/edit/{id}(id=${author.id})} : @{/authors}" 
+              th:object="${author}" method="post" class="form-container">
+            <div class="form-group">
+                <label for="name">Name:</label>
+                <input type="text" id="name" th:field="*{name}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" th:field="*{email}" required>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span th:text="${author.id != null} ? 'Update Author' : 'Add Author'"></span>
+                </button>
+                <a th:href="@{/authors}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

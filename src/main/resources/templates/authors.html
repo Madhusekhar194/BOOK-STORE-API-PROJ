@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookstore - Authors</title>
+    <link rel="stylesheet" th:href="@{style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Bookstore Management</h1>
+            <nav>
+                <a th:href="@{/books}">Books</a>
+                <a th:href="@{/authors}" class="active">Authors</a>
+                <a th:href="@{/swagger-ui/index.html}" target="_blank">API Docs</a>
+            </nav>
+        </header>
+
+        <div class="actions">
+            <a th:href="@{/authors/new}" class="btn btn-primary">Add New Author</a>
+            
+            <form th:action="@{/authors}" method="get" class="search-form">
+                <input type="text" name="search" th:value="${search}" placeholder="Search authors...">
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>
+                            <a th:href="@{/authors(page=0, size=${10}, sortBy='name', sortDirection=${sortBy == 'name' && sortDirection == 'asc' ? 'desc' : 'asc'})}">
+                                Name [[${sortBy == 'name' ? (sortDirection == 'asc' ? '↑' : '↓') : ''}]]
+                            </a>
+                        </th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="author : ${authors}">
+                        <td th:text="${author.name}"></td>
+                        <td th:text="${author.email}"></td>
+                        <td class="actions">
+                            <a th:href="@{/authors/edit/{id}(id=${author.id})}" class="btn btn-edit">Edit</a>
+                            <a th:href="@{/authors/delete/{id}(id=${author.id})}" class="btn btn-delete" onclick="return confirm('Are you sure?')">Delete</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${authors.empty}">
+                        <td colspan="3" class="no-data">No authors found</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <span th:if="${currentPage > 0}">
+                <a th:href="@{/authors(page=${currentPage - 1}, size=${10}, sortBy=${sortBy}, sortDirection=${sortDirection}, search=${search})}">Previous</a>
+            </span>
+            
+            <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                <a th:if="${i == currentPage}" class="active" th:text="${i + 1}"></a>
+                <a th:unless="${i == currentPage}" 
+                   th:href="@{/authors(page=${i}, size=${10}, sortBy=${sortBy}, sortDirection=${sortDirection}, search=${search})}"
+                   th:text="${i + 1}"></a>
+            </span>
+            
+            <span th:if="${currentPage < totalPages - 1}">
+                <a th:href="@{/authors(page=${currentPage + 1}, size=${10}, sortBy=${sortBy}, sortDirection=${sortDirection}, search=${search})}">Next</a>
+            </span>
+        </div>
+
+        <div class="pagination-info">
+            Showing [[${authors.size()}]] of [[${totalItems}]] authors
+        </div>
+    </div>
+</body>
+</html>
